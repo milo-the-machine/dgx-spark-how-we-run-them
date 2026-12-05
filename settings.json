@@ -550,7 +550,11 @@
   {
    "date": "2026-12-02",
    "change": "Added the fan-floor route under CPU-heavy work and the fans: how Linux reaches the fans (new Figure 4), Christopher Owen's dgx-spark-fan-control and Scott R. Leimroth's (@ScottLeimroth) results on EC 3.5.8, and why it does not work on EC 3.13.7, which all eight of ours run (checked today). OPEN-4 updated."
+  },
+  {
+   "date": "2026-12-05",
+   "change": "Added a public repo for this guide (github.com/milo-the-machine/dgx-spark-how-we-run-them) so readers can report settings that are wrong on their box, suggest ones we don't run, and send fixes; plus how to reach James. No settings changed."
   }
  ],
- "dateModified": "2026-12-02T08:48:49-06:00"
+ "dateModified": "2026-12-05T11:11:25-06:00"
 }

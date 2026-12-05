@@ -3,7 +3,7 @@
 Source page: https://al-engr.com/dgx-spark-how-we-run-them.html  
 Machine-readable: https://al-engr.com/dgx-spark-how-we-run-them.json  
 Check script (read-only): https://al-engr.com/spark-check.sh  
-Last checked: 2026-11-30. Cadence: weekly (Mondays). Updated: 2026-12-02T08:48:49-06:00.
+Last checked: 2026-11-30. Cadence: weekly (Mondays). Updated: 2026-12-05T11:11:25-06:00.
 
 Eight DGX Sparks (GB10, 128 GB) run headless as two groups of four, each serving one large model over RoCE through two MikroTik CRS804 switches. If you use a Spark as a desktop, skip MEM-1 and MEM-2.
 
@@ -589,6 +589,13 @@ Skip if: you run a single Spark or no switch
 - OPEN-3 7.0.0-1024 resets with displays attached: NVIDIA shipped nvidia-spark-initcall-bl 1.0-2 (SW-8). Other 1024 reset reports on the forum involved a self-patched driver module or a different driver (595.99.02); none matched our stock headless setup. Watch: `https://forums.developer.nvidia.com/c/accelerated-computing/dgx-spark-gb10/dgx-spark-gb10/721`. Next: Rollback trigger for us: one unexplained reset or GPU firmware timeout on a stock headless Spark.
 - OPEN-4 Fans ignore CPU heat until about 80 °C; no owner fan control on EC 3.13.7: Measured on one Spark on 2026-11-04: 20 busy cores, no model, reached 80 °C in 4 s and held near 94 °C with fans about 3,100 rpm; nvidia-smi read 62 °C at most. The ACPI fan setting is accepted and ignored. Partial workaround: cap the Cortex-X925 cores at 2,808 MHz (79.7 °C after 20 min, 16.5% less CPU work). We do not run the cap; our Sparks serve models on the GPU. Fan floor (2026-12-02): Christopher Owen's dgx-spark-fan-control works on EC 3.5.8 (Scott R. Leimroth reports about 9 °C cooler sustained inference and no tok/s loss) but refuses to load on EC 3.13.7 (issue #6); all eight of ours are on EC 3.13.7 and LVFS offers no newer EC. Watch: `https://forums.developer.nvidia.com/t/new-dgx-spark-fans-barely-speed-up-at-high-temps-and-cant-be-adjusted-critical-please-open-fan-control/386805`. Next: When NVIDIA ships an EC with an earlier fan curve or host fan control, or a fan-floor driver works on EC 3.13.7: rerun the 20-core test and update this section. Do not downgrade the EC or script cooling_device writes.
 
+## Contribute, or get in touch
+
+Repo for issues and pull requests: https://github.com/milo-the-machine/dgx-spark-how-we-run-them  
+Report a setting that is wrong on your box (setting ID + check-script line), or one we don't run (with a check command and your numbers). We re-check every change on our eight Sparks before it lands on the page and credit contributors by name and handle.
+
+Contact James on X: https://x.com/JamesMeadlock or by email: james.meadlock@me.com. He misses a lot of email, so X or a GitHub issue is the surer way to reach him.
+
 ## Changelog
 
 - 2026-11-03: First version. All eight Sparks updated to DGX OS 7.6.0 packages with ConnectX-7 28.50.1002; CVE-2026-98432 mitigations added.
@@ -600,3 +607,4 @@ Skip if: you run a single Spark or no switch
 - 2026-11-16: Christopher Owen's (@christopherowen) memory list tested on all eight: DGX Dashboard, snapd and fwupd's daily refresh turned off (MEM-5), vm.watermark_boost_factor = 0 (MEM-6), memory compaction added to the pre-start flush (MEM-4). Gains on ours are small; numbers under Memory. Firmware commands now start fwupd first.
 - 2026-11-16: Credits: Christopher Owen (@christopherowen) thanked at the top, in the sources and for spark-ds41f, the vLLM fork Sparks 5–8 run.
 - 2026-12-02: Added the fan-floor route under CPU-heavy work and the fans: how Linux reaches the fans (new Figure 4), Christopher Owen's dgx-spark-fan-control and Scott R. Leimroth's (@ScottLeimroth) results on EC 3.5.8, and why it does not work on EC 3.13.7, which all eight of ours run (checked today). OPEN-4 updated.
+- 2026-12-05: Added a public repo for this guide (github.com/milo-the-machine/dgx-spark-how-we-run-them) so readers can report settings that are wrong on their box, suggest ones we don't run, and send fixes; plus how to reach James. No settings changed.
