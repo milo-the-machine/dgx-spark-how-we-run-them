@@ -1,0 +1,29 @@
+name: Something we don't run
+description: A setting or routine that works on your DGX Spark and is not in the guide.
+labels: ["suggestion"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: The setting or routine
+      description: What it is, and why it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: How to check it
+      description: A read-only command that shows whether a box has it.
+      render: bash
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Your numbers
+      description: What changed when you applied it, how you measured, and on what hardware and software.
+  - type: dropdown
+    id: credit
+    attributes:
+      label: Credit
+      options:
+        - Credit me by name and handle on the page
+        - Please don't name me

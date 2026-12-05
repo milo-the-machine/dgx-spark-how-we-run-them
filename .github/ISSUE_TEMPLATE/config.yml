@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: The guide on al-engr.com
+    url: https://al-engr.com/dgx-spark-how-we-run-them.html
+    about: The readable version of everything in this repo.
+  - name: James on X (@JamesMeadlock)
+    url: https://x.com/JamesMeadlock
+    about: Quicker than email; he misses a lot of email.

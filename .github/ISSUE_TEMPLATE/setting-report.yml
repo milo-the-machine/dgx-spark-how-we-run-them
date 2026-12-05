@@ -1,0 +1,39 @@
+name: Setting is wrong or stale on my box
+description: A setting in the guide does not match what works on your DGX Spark.
+labels: ["setting-report"]
+body:
+  - type: input
+    id: setting
+    attributes:
+      label: Setting ID
+      description: From guide.md, for example SW-1.
+      placeholder: SW-1
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: What you run
+      description: Spark model and maker, EC/firmware version, kernel (`uname -r`), driver (`nvidia-smi`).
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: spark-check.sh output for this setting
+      description: The line for this ID from `bash spark-check.sh --table`.
+      render: text
+  - type: textarea
+    id: what
+    attributes:
+      label: What you see, and what works instead
+      description: Numbers are welcome; say how you measured them.
+    validations:
+      required: true
+  - type: dropdown
+    id: credit
+    attributes:
+      label: Credit
+      options:
+        - Credit me by name and handle on the page
+        - Please don't name me
