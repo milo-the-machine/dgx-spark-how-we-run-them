@@ -553,8 +553,8 @@
   },
   {
    "date": "2026-12-05",
-   "change": "Added a public repo for this guide (github.com/milo-the-machine/dgx-spark-how-we-run-them) so readers can report settings that are wrong on their box, suggest ones we don't run, and send fixes; plus how to reach James. No settings changed."
+   "change": "Added a public repo for this guide (github.com/milo-the-machine/dgx-spark-how-we-run-them) linked at the top of this page, in the For AI agents box and in a new Contribute section, so readers can report settings that are wrong on their box, suggest ones we don't run, and send fixes; plus how to reach James. No settings changed."
   }
  ],
- "dateModified": "2026-12-05T11:11:25-06:00"
+ "dateModified": "2026-12-05T11:14:20-06:00"
 }

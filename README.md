@@ -1,5 +1,8 @@
 # DGX Spark: How We Run Them
 
+> **Read the guide:** [al-engr.com/dgx-spark-how-we-run-them.html](https://al-engr.com/dgx-spark-how-we-run-them.html)  
+> This repo is its issue tracker and contribution point. The page links back here.
+
 The settings, routines and check script behind **[DGX Spark: How We Run Them](https://al-engr.com/dgx-spark-how-we-run-them.html)** on al-engr.com, in a repo so people who run Sparks can tell us what we got wrong and what works on theirs.
 
 Eight DGX Sparks (GB10, 128 GB) run headless as two groups of four, each serving one large model over RoCE through two MikroTik CRS804 switches. If you use a Spark as a desktop, skip MEM-1 and MEM-2.
@@ -42,6 +45,15 @@ Please leave hostnames, public IPs, serial numbers and keys out of what you past
 James Meadlock: [@JamesMeadlock on X](https://x.com/JamesMeadlock) or james.meadlock@me.com.
 
 He misses a lot of email, so X or an issue here is the surer way to reach him.
+
+## Related posts on al-engr.com
+
+- [GhettoRak: an 8-node DGX Spark cluster](https://al-engr.com/inference-box.html): the build, including the power section that produced the clock cap.
+- [Testing DGX Spark Kernels](https://al-engr.com/testing-dgx-spark-kernels.html): the kernel, driver, memory and security measurements this page's settings rest on.
+- [Networking DGX Station and DGX Sparks with MikroTik CRS804](https://al-engr.com/networking-dgx-station-sparks-mikrotik-crs804.html): the fabric how-to, netplan and switch QoS.
+- [Why Four DGX Sparks Talk Slowly in the Middle: NCCL Tuning in Plain English](https://al-engr.com/nccl-tuning-4x-dgx-spark-plain-english.html): the seven NCCL settings and what each one does.
+
+Sister guide: [DGX Station GB300: How We Run It](https://al-engr.com/dgx-station-gb300-how-we-run-it.html) ([repo](https://github.com/milo-the-machine/dgx-station-gb300-how-we-run-it)).
 
 ## Staying in sync
 

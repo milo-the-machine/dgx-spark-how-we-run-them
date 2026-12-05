@@ -3,7 +3,8 @@
 Source page: https://al-engr.com/dgx-spark-how-we-run-them.html  
 Machine-readable: https://al-engr.com/dgx-spark-how-we-run-them.json  
 Check script (read-only): https://al-engr.com/spark-check.sh  
-Last checked: 2026-11-30. Cadence: weekly (Mondays). Updated: 2026-12-05T11:11:25-06:00.
+Repo (issues and pull requests): https://github.com/milo-the-machine/dgx-spark-how-we-run-them  
+Last checked: 2026-11-30. Cadence: weekly (Mondays). Updated: 2026-12-05T11:14:20-06:00.
 
 Eight DGX Sparks (GB10, 128 GB) run headless as two groups of four, each serving one large model over RoCE through two MikroTik CRS804 switches. If you use a Spark as a desktop, skip MEM-1 and MEM-2.
 
@@ -607,4 +608,4 @@ Contact James on X: https://x.com/JamesMeadlock or by email: james.meadlock@me.c
 - 2026-11-16: Christopher Owen's (@christopherowen) memory list tested on all eight: DGX Dashboard, snapd and fwupd's daily refresh turned off (MEM-5), vm.watermark_boost_factor = 0 (MEM-6), memory compaction added to the pre-start flush (MEM-4). Gains on ours are small; numbers under Memory. Firmware commands now start fwupd first.
 - 2026-11-16: Credits: Christopher Owen (@christopherowen) thanked at the top, in the sources and for spark-ds41f, the vLLM fork Sparks 5–8 run.
 - 2026-12-02: Added the fan-floor route under CPU-heavy work and the fans: how Linux reaches the fans (new Figure 4), Christopher Owen's dgx-spark-fan-control and Scott R. Leimroth's (@ScottLeimroth) results on EC 3.5.8, and why it does not work on EC 3.13.7, which all eight of ours run (checked today). OPEN-4 updated.
-- 2026-12-05: Added a public repo for this guide (github.com/milo-the-machine/dgx-spark-how-we-run-them) so readers can report settings that are wrong on their box, suggest ones we don't run, and send fixes; plus how to reach James. No settings changed.
+- 2026-12-05: Added a public repo for this guide (github.com/milo-the-machine/dgx-spark-how-we-run-them) linked at the top of this page, in the For AI agents box and in a new Contribute section, so readers can report settings that are wrong on their box, suggest ones we don't run, and send fixes; plus how to reach James. No settings changed.
