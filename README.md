@@ -57,7 +57,7 @@ Sister guide: [DGX Station GB300: How We Run It](https://al-engr.com/dgx-station
 
 ## Staying in sync
 
-The live page is the source of truth. These files are copies of the live [Markdown](https://al-engr.com/dgx-spark-how-we-run-them.md), [JSON](https://al-engr.com/dgx-spark-how-we-run-them.json) and [check script](https://al-engr.com/spark-check.sh). This copy says `last_checked: 2026-11-30`; if the live JSON says something newer, the live one wins.
+The live page is the source of truth. These files are copies of the live [Markdown](https://al-engr.com/dgx-spark-how-we-run-them.md), [JSON](https://al-engr.com/dgx-spark-how-we-run-them.json) and [check script](https://al-engr.com/spark-check.sh). This copy says `last_checked: 2026-12-07`; if the live JSON says something newer, the live one wins.
 
 ## License
 

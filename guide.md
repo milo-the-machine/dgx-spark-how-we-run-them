@@ -4,7 +4,7 @@ Source page: https://al-engr.com/dgx-spark-how-we-run-them.html
 Machine-readable: https://al-engr.com/dgx-spark-how-we-run-them.json  
 Check script (read-only): https://al-engr.com/spark-check.sh  
 Repo (issues and pull requests): https://github.com/milo-the-machine/dgx-spark-how-we-run-them  
-Last checked: 2026-11-30. Cadence: weekly (Mondays). Updated: 2026-12-07T06:31:46-06:00.
+Last checked: 2026-12-07. Cadence: weekly (Mondays). Updated: 2026-12-07T06:31:46-06:00.
 
 Eight DGX Sparks (GB10, 128 GB) run headless as two groups of four, each serving one large model over RoCE through two MikroTik CRS804 switches. If you use a Spark as a desktop, skip MEM-1 and MEM-2.
 

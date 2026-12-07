@@ -5,7 +5,7 @@
  "json": "https://al-engr.com/dgx-spark-how-we-run-them.json",
  "markdown": "https://al-engr.com/dgx-spark-how-we-run-them.md",
  "check_script": "https://al-engr.com/spark-check.sh",
- "last_checked": "2026-11-30",
+ "last_checked": "2026-12-07",
  "check_cadence": "weekly (Mondays)",
  "scope": "Eight DGX Sparks (GB10, 128 GB) run headless as two groups of four, each serving one large model over RoCE through two MikroTik CRS804 switches. If you use a Spark as a desktop, skip MEM-1 and MEM-2.",
  "context": "headless-inference-server",
