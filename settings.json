@@ -554,7 +554,11 @@
   {
    "date": "2026-12-05",
    "change": "Added a public repo for this guide (github.com/milo-the-machine/dgx-spark-how-we-run-them) linked at the top of this page, in the For AI agents box and in a new Contribute section, so readers can report settings that are wrong on their box, suggest ones we don't run, and send fixes; plus how to reach James. No settings changed."
+  },
+  {
+   "date": "2026-12-07",
+   "change": "Checked: Ubuntu now offers kernel 7.0.0-1027.28~24.04.1 and driver 580.196.07 as updates (apt, Spark 5); our eight Sparks stay on 7.0.0-1025 and 580.178.04, and Canonical still lists CVE-2026-98432 fixed in 1025."
   }
  ],
- "dateModified": "2026-12-05T11:14:20-06:00"
+ "dateModified": "2026-12-07T06:31:46-06:00"
 }
