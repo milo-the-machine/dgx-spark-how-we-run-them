@@ -567,12 +567,12 @@
   },
   {
    "date": "2026-12-28",
-   "change": "All eight Sparks moved to kernel 7.0.0-1028 and driver 580.196.07 with every pending update. CVE-2026-98432 workaround removed (SEC-4 card gone, SEC-2 is now only MPTCP off): the kernel has had the fix since 1025. SEC-1 now names its bug, CVE-2026-99284. Security updates are automatic (SW-9). Corrected: what each group runs, the monthly-update claim, and a check that said 0 pending from month-old package lists. Added: the 200G cable warning, the memory-speed note, and what counts as a fallback kernel."
+   "change": "All eight Sparks moved to kernel 7.0.0-1028 and driver 580.196.07 with every pending update. The model on Sparks 1-4 was down for 16 minutes, network test included, with the packages downloaded beforehand. CVE-2026-98432 workaround removed (SEC-4 card gone, SEC-2 is now only MPTCP off): the kernel has had the fix since 1025. SEC-1 now names its bug, CVE-2026-99284. Security updates are automatic (SW-9). Corrected: what each group runs, the monthly-update claim, and a check that said 0 pending from month-old package lists. Added: the 200G cable warning, the memory-speed note, and what counts as a fallback kernel."
   },
   {
    "date": "2026-12-07",
    "change": "Checked: Ubuntu now offers kernel 7.0.0-1027.28~24.04.1 and driver 580.196.07 as updates (apt, Spark 5); our eight Sparks stay on 7.0.0-1025 and 580.178.04, and Canonical still lists CVE-2026-98432 fixed in 1025."
   }
  ],
- "dateModified": "2026-12-28T09:55:30-06:00"
+ "dateModified": "2026-12-28T09:56:39-06:00"
 }

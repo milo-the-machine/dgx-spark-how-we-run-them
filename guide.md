@@ -4,7 +4,7 @@ Source page: https://al-engr.com/dgx-spark-how-we-run-them.html
 Machine-readable: https://al-engr.com/dgx-spark-how-we-run-them.json  
 Check script (read-only): https://al-engr.com/spark-check.sh  
 Repo (issues and pull requests): https://github.com/milo-the-machine/dgx-spark-how-we-run-them  
-Last checked: 2026-12-28. Cadence: weekly (Mondays). Updated: 2026-12-28T09:55:30-06:00.
+Last checked: 2026-12-28. Cadence: weekly (Mondays). Updated: 2026-12-28T09:56:39-06:00.
 
 Eight DGX Sparks (GB10, 128 GB) run headless as two groups of four over RoCE through two MikroTik CRS804 switches: Sparks 1-4 serve one large model, Sparks 5-8 are for testing. If you use a Spark as a desktop, skip MEM-1 and MEM-2.
 
@@ -600,5 +600,5 @@ Contact James on X: https://x.com/JamesMeadlock or by email: james.meadlock@me.c
 - 2026-11-16: Credits: Christopher Owen (@christopherowen) thanked at the top, in the sources and for spark-ds41f, the vLLM fork Sparks 5–8 run.
 - 2026-12-02: Added the fan-floor route under CPU-heavy work and the fans: how Linux reaches the fans (new Figure 4), Christopher Owen's dgx-spark-fan-control and Scott R. Leimroth's (@ScottLeimroth) results on EC 3.5.8, and why it does not work on EC 3.13.7, which all eight of ours run (checked today). OPEN-4 updated.
 - 2026-12-05: Added a public repo for this guide (github.com/milo-the-machine/dgx-spark-how-we-run-them) linked at the top of this page, in the For AI agents box and in a new Contribute section, so readers can report settings that are wrong on their box, suggest ones we don't run, and send fixes; plus how to reach James. No settings changed.
-- 2026-12-28: All eight Sparks moved to kernel 7.0.0-1028 and driver 580.196.07 with every pending update. CVE-2026-98432 workaround removed (SEC-4 card gone, SEC-2 is now only MPTCP off): the kernel has had the fix since 1025. SEC-1 now names its bug, CVE-2026-99284. Security updates are automatic (SW-9). Corrected: what each group runs, the monthly-update claim, and a check that said 0 pending from month-old package lists. Added: the 200G cable warning, the memory-speed note, and what counts as a fallback kernel.
+- 2026-12-28: All eight Sparks moved to kernel 7.0.0-1028 and driver 580.196.07 with every pending update. The model on Sparks 1-4 was down for 16 minutes, network test included, with the packages downloaded beforehand. CVE-2026-98432 workaround removed (SEC-4 card gone, SEC-2 is now only MPTCP off): the kernel has had the fix since 1025. SEC-1 now names its bug, CVE-2026-99284. Security updates are automatic (SW-9). Corrected: what each group runs, the monthly-update claim, and a check that said 0 pending from month-old package lists. Added: the 200G cable warning, the memory-speed note, and what counts as a fallback kernel.
 - 2026-12-07: Checked: Ubuntu now offers kernel 7.0.0-1027.28~24.04.1 and driver 580.196.07 as updates (apt, Spark 5); our eight Sparks stay on 7.0.0-1025 and 580.178.04, and Canonical still lists CVE-2026-98432 fixed in 1025.
