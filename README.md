@@ -5,7 +5,7 @@
 
 The settings, routines and check script behind **[DGX Spark: How We Run Them](https://al-engr.com/dgx-spark-how-we-run-them.html)** on al-engr.com, in a repo so people who run Sparks can tell us what we got wrong and what works on theirs.
 
-Eight DGX Sparks (GB10, 128 GB) run headless as two groups of four, each serving one large model over RoCE through two MikroTik CRS804 switches. If you use a Spark as a desktop, skip MEM-1 and MEM-2.
+Eight DGX Sparks (GB10, 128 GB) run headless as two groups of four over RoCE through two MikroTik CRS804 switches: Sparks 1-4 serve one large model, Sparks 5-8 are for testing. If you use a Spark as a desktop, skip MEM-1 and MEM-2.
 
 The page on al-engr.com is the readable version. This repo is where you can push back on it.
 
@@ -57,7 +57,7 @@ Sister guide: [DGX Station GB300: How We Run It](https://al-engr.com/dgx-station
 
 ## Staying in sync
 
-The live page is the source of truth. These files are copies of the live [Markdown](https://al-engr.com/dgx-spark-how-we-run-them.md), [JSON](https://al-engr.com/dgx-spark-how-we-run-them.json) and [check script](https://al-engr.com/spark-check.sh). This copy says `last_checked: 2026-12-21`; if the live JSON says something newer, the live one wins.
+The live page is the source of truth. These files are copies of the live [Markdown](https://al-engr.com/dgx-spark-how-we-run-them.md), [JSON](https://al-engr.com/dgx-spark-how-we-run-them.json) and [check script](https://al-engr.com/spark-check.sh). This copy says `last_checked: 2026-12-28`; if the live JSON says something newer, the live one wins.
 
 ## License
 

@@ -17,12 +17,22 @@ cmp() { [ "$4" = "$3" ] && emit "$1" "$2" "$3" "$4" ok || emit "$1" "$2" "$3" "$
 root() { [ -n "$SUDO" ]; }
 
 # --- software baseline
-k=$(uname -r); cmp SW-1 "kernel" "7.0.0-1025-nvidia" "$k"
-d=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader 2>/dev/null | head -1); cmp SW-2 "GPU driver" "580.178.04" "${d:-none}"
+k=$(uname -r); cmp SW-1 "kernel" "7.0.0-1028-nvidia" "$k"
+fb=0; for v in /boot/vmlinuz-*; do o=${v#/boot/vmlinuz-}; [ "$o" = "$k" ] && continue; [ "$(modinfo -k "$o" -F version nvidia 2>/dev/null)" = "$(cat /sys/module/nvidia/version 2>/dev/null)" ] && fb=$((fb+1)); done
+[ "$fb" -ge 1 ] && emit SW-1b "other installed kernels that have this driver's GPU module (a real fallback)" ">=1" "$fb" ok || emit SW-1b "other installed kernels that have this driver's GPU module (a real fallback)" ">=1" "$fb" differs
+d=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader 2>/dev/null | head -1); cmp SW-2 "GPU driver" "580.196.07" "${d:-none}"
 m=$(modinfo -k "$k" -F version nvidia 2>/dev/null); cmp SW-3 "nvidia module for running kernel = driver" "$d" "${m:-missing}"
 r=$(dpkg-query -W -f='${Version}' dgx-release 2>/dev/null); cmp SW-4 "DGX OS release package" "7.6.0" "${r:-none}"
 h=$(apt-mark showhold 2>/dev/null | wc -l | tr -d ' '); cmp SW-5 "apt holds" "0" "$h"
-u=$(apt list --upgradable 2>/dev/null | grep -vc '^Listing'); cmp SW-6 "pending apt updates" "0" "$u"
+u=$(apt list --upgradable 2>/dev/null | grep -vc '^Listing'); # a stale package list says 0 pending and means nothing, so the age of the list decides first
+nl=$(find /var/lib/apt/lists -maxdepth 1 -type f -name '*Packages*' -printf '%T@\n' 2>/dev/null | sort -n | tail -1 | cut -d. -f1); [ -e /var/lib/apt/periodic/update-success-stamp ] && ps=$(stat -c %Y /var/lib/apt/periodic/update-success-stamp) || ps=0
+[ "${nl:-0}" -gt "$ps" ] && ls_=$nl || ls_=$ps; age=$(( ( $(date +%s) - ls_ ) / 86400 ))
+[ "$age" -le 7 ] && emit SW-6b "age of the apt package lists, days" "<=7" "$age" ok || emit SW-6b "age of the apt package lists, days" "<=7" "$age" differs
+if [ "$age" -gt 7 ]; then emit SW-6 "pending apt updates" "0" "unknown: lists are $age days old (run sudo apt-get update)" differs; else cmp SW-6 "pending apt updates" "0" "$u"; fi
+ac=$(apt-config dump 2>/dev/null); au=$(printf '%s\n' "$ac" | awk -F'"' '/^APT::Periodic::Update-Package-Lists /{l=$2} /^APT::Periodic::Unattended-Upgrade /{u=$2} END{print l"/"u}'); printf '%s\n' "$ac" | grep -q '^Unattended-Upgrade::Package-Blacklist:: "\^linux-"' && bl=yes || bl=no; command -v unattended-upgrade >/dev/null || au="not installed"
+cmp SW-9 "automatic security updates (refresh/install); kernel excluded" "1/1; yes" "$au; $bl"
+grep -qsE '^[^#]*override_rc.*containerd' /etc/needrestart/conf.d/*.conf && nr=yes || nr=no; cmp SW-9b "needrestart leaves containerd running" "yes" "$nr"
+if root; then x=$($SUDO journalctl -b -k --no-pager 2>/dev/null | grep -cE 'NVRM: Xid|rpcRecvPoll|Oops'); cmp HW-1 "GPU fault lines in this boot's kernel log" "0" "$x"; else emit HW-1 "GPU fault lines in this boot's kernel log" "0" "" needs-root; fi
 ib=$(grep -oE 'initcall_blacklist=[^ ]+' /proc/cmdline | cut -d= -f2); case "$ib" in *power_wrap_init*) emit SW-8 "power_wrap_init blacklisted (NVIDIA display-reset fix)" "tegra234_cbb_init,power_wrap_init" "$ib" ok;; *) emit SW-8 "power_wrap_init blacklisted (NVIDIA display-reset fix)" "tegra234_cbb_init,power_wrap_init" "${ib:-none}" differs;; esac
 case "$k" in 7.0.0-1019*) grep -qw 'kho=off' /proc/cmdline && emit SW-7 "kho=off on 7.0.0-1019 (multi-Spark RDMA)" "kho=off" "present" ok || emit SW-7 "kho=off on 7.0.0-1019 (multi-Spark RDMA)" "kho=off" "missing" differs ;;
   *) emit SW-7 "kho=off (only needed on 7.0.0-1019)" "not needed" "$k" n/a ;; esac
@@ -48,11 +58,7 @@ if [ -n "$f" ]; then u=$(basename "$f"); a=$(systemctl is-active "$u"); l=$(grep
 else emit PWR-1 "GPU clock cap unit at boot" "active, -lgc 0,2200" "no unit runs nvidia-smi -lgc" differs; fi
 # --- security
 cmp SEC-1 "user.max_user_namespaces" "0" "$(sysctl -n user.max_user_namespaces)"
-cmp SEC-2 "net.mptcp.enabled (CVE-2026-98432)" "0" "$(sysctl -n net.mptcp.enabled 2>/dev/null)"
-cmp SEC-3 "net.ipv4.tcp_migrate_req (CVE-2026-98432)" "0" "$(sysctl -n net.ipv4.tcp_migrate_req 2>/dev/null)"
-if root; then n=$($SUDO nft list ruleset 2>/dev/null | grep -cE 'ip protocol tcp ip hdrlength != 5 .*drop')
-  [ "$n" -ge 1 ] && emit SEC-4 "drop IPv4 TCP carrying IP options (CVE-2026-98432)" "rule present" "rule present" ok || emit SEC-4 "drop IPv4 TCP carrying IP options (CVE-2026-98432)" "rule present" "no rule" differs
-else emit SEC-4 "drop IPv4 TCP carrying IP options (CVE-2026-98432)" "rule present" "" needs-root; fi
+cmp SEC-2 "net.mptcp.enabled (hardening)" "0" "$(sysctl -n net.mptcp.enabled 2>/dev/null)"
 s=/opt/nvidia/dgx-dashboard/settings.json
 if [ -r "$s" ]; then e=$(python3 -c "import json;print(str(json.load(open('$s')).get('update',{}).get('enabled')).lower())" 2>/dev/null); cmp SEC-5 "DGX Dashboard auto-update" "false" "${e:-unset}"
 else emit SEC-5 "DGX Dashboard auto-update" "false" "no settings.json (default: on)" differs; fi
