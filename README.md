@@ -48,10 +48,10 @@ He misses a lot of email, so X or an issue here is the surer way to reach him.
 
 ## Related posts on al-engr.com
 
-- [GhettoRak: an 8-node DGX Spark cluster](https://al-engr.com/inference-box.html): the build, including the power section that produced the clock cap.
-- [Testing DGX Spark Kernels](https://al-engr.com/testing-dgx-spark-kernels.html): the kernel, driver, memory and security measurements this page's settings rest on.
-- [Networking DGX Station and DGX Sparks with MikroTik CRS804](https://al-engr.com/networking-dgx-station-sparks-mikrotik-crs804.html): the fabric how-to, netplan and switch QoS.
-- [Why Four DGX Sparks Talk Slowly in the Middle: NCCL Tuning in Plain English](https://al-engr.com/nccl-tuning-4x-dgx-spark-plain-english.html): the seven NCCL settings and what each one does.
+- [GhettoRak: an 8-node DGX Spark cluster](https://al-engr.com/inference-box.html)
+- [Testing DGX Spark Kernels](https://al-engr.com/testing-dgx-spark-kernels.html)
+- [Networking DGX Station and DGX Sparks with MikroTik CRS804](https://al-engr.com/networking-dgx-station-sparks-mikrotik-crs804.html)
+- [Why Four DGX Sparks Talk Slowly in the Middle: NCCL Tuning in Plain English](https://al-engr.com/nccl-tuning-4x-dgx-spark-plain-english.html)
 
 Sister guide: [DGX Station GB300: How We Run It](https://al-engr.com/dgx-station-gb300-how-we-run-it.html) ([repo](https://github.com/milo-the-machine/dgx-station-gb300-how-we-run-it)).
 

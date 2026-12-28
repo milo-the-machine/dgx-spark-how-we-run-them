@@ -4,7 +4,7 @@ Source page: https://al-engr.com/dgx-spark-how-we-run-them.html
 Machine-readable: https://al-engr.com/dgx-spark-how-we-run-them.json  
 Check script (read-only): https://al-engr.com/spark-check.sh  
 Repo (issues and pull requests): https://github.com/milo-the-machine/dgx-spark-how-we-run-them  
-Last checked: 2026-12-28. Cadence: weekly (Mondays). Updated: 2026-12-28T09:56:39-06:00.
+Last checked: 2026-12-28. Cadence: weekly (Mondays). Updated: 2026-12-28T12:06:58-06:00.
 
 Eight DGX Sparks (GB10, 128 GB) run headless as two groups of four over RoCE through two MikroTik CRS804 switches: Sparks 1-4 serve one large model, Sparks 5-8 are for testing. If you use a Spark as a desktop, skip MEM-1 and MEM-2.
 
@@ -45,7 +45,7 @@ Eight DGX Sparks (GB10, 128 GB) run headless as two groups of four over RoCE thr
 ### SW-1 Kernel 7.0.0-1028-nvidia
 
 - What we use: 7.0.0-1028-nvidia via the HWE meta packages; nothing held; 7.0.0-1025 kept as the fallback
-- Why: It is the first Spark kernel with the fix for the public local-root bug CVE-2026-99284 (SEC-1). It also carries the CVE-2026-98432 fix that arrived in 7.0.0-1025. It is a bigger step than 1025 was: a large upstream update plus network-card, IOMMU and scheduler changes. It has only been out since December 21, 2026, so we checked it ourselves: on December 28 all eight of ours booted it cleanly, a 110 GiB GPU allocation worked on every box, and network speed matched November (111.9 Gb/s on each of the two links, 186 Gb/s across four Sparks). The model on Sparks 1-4 answered at 96-98 tokens per second for one request, against 94-96 an hour earlier on the old kernel and driver. That is a few short runs, not a soak: we have hours on this kernel, not weeks.
+- Why: The first Spark kernel with the fix for the public local-root bug CVE-2026-99284 (SEC-1). On December 28 all eight of ours booted it cleanly and network speed matched November. We have hours on this kernel, not weeks.
 - Applies to: all
 - Reboot: yes · downtime: one reboot
 - Source: https://ubuntu.com/security/CVE-2026-99284
@@ -72,7 +72,7 @@ Undo: Pick 7.0.0-1025 in GRUB. A kernel only counts as a fallback if modinfo -k 
 ### SW-2 GPU driver 580.196.07 (stock)
 
 - What we use: 580.196.07 from the normal Ubuntu updates; no .run installers, no other branches
-- Why: Kernel 7.0.0-1028's prebuilt GPU module needs it, so the two move together. Not the end of the road: NVIDIA's bulletin 5950 (CVE-2026-65152, CVSS 8.8, a local user or container with GPU access) is fixed in 580.196.11, which was still in Ubuntu's test channel on December 28. We do not install from that channel; we take it when it reaches the normal updates (OPEN-1).
+- Why: Kernel 7.0.0-1028's prebuilt GPU module needs it, so they move together. It is affected by CVE-2026-65152; the fix, 580.196.11, was still in Ubuntu's test channel on December 28 (OPEN-1).
 - Applies to: all
 - Reboot: yes · downtime: one reboot
 - Source: https://nvidia.custhelp.com/app/answers/detail/a_id/5950
@@ -96,7 +96,7 @@ Undo: Repack the old driver before you update (dpkg-repack): it leaves the archi
 ### SW-9 Security updates automatic; kernel, driver, Docker and firmware by hand
 
 - What we use: unattended-upgrades installs Ubuntu security updates daily; everything that can stop the GPU, the containers, the network or the next boot is excluded; it never reboots
-- Why: We used to keep every automatic update off and run them by hand each month. We missed December, and because the package lists were not refreshing either, our own check said 0 pending while 283 security updates were waiting. We tested the policy on December 28 on a Spark with 260 security updates waiting and a GPU container running: 39 minutes, no failures, the container, Docker and the 200G links stayed up, and the GPU job kept its pace. It did show one trap: Ubuntu's needrestart tool restarted containerd after a library update, even though the containerd package itself is excluded. It skips Docker by default but not containerd, so the second file below adds that; with it, the same trigger left containerd alone. DGX OS ships a file, 99update-notifier-nvidia, that turns automatic updates off; ours is named zz- so it loads after it. If you benchmark, log the package versions with each run, because the system underneath now changes by itself.
+- Why: By hand, security updates got missed: 283 were waiting while our check said 0 pending. The needrestart file stops library updates restarting containerd. The zz- name loads our file after DGX OS's 99update-notifier-nvidia, which turns automatic updates off.
 - Applies to: headless servers
 - Reboot: no · downtime: none in our test; do the first run in a window
 - Source: https://al-engr.com/dgx-spark-how-we-run-them.html#updates
@@ -156,7 +156,7 @@ Skip if: you are not on 7.0.0-1019 (if the package is already installed, leave i
 ### SW-8 NVIDIA's display-reset fix (power_wrap_init blacklisted)
 
 - What we use: nvidia-spark-initcall-bl 1.0-2: initcall_blacklist=tegra234_cbb_init,power_wrap_init on the kernel command line
-- Why: NVIDIA's package changelog (Nov 1, 2026, urgency high): the MediaTek power_wrap driver drives power management this platform does not use, and enabling it has been correlated with spontaneous resets while a 4K display is attached. This is the fix for the 7.0.0-1024 reboot loops people reported with monitors. Our headless Sparks never showed it; we take it anyway because it is NVIDIA's stock package. Side effect on our Sparks: RDMA latency went from 3.35 µs back to 2.50 µs (the 7.0.0-1019 level) on both groups of four.
+- Why: NVIDIA's stock fix for the 7.0.0-1024 reboot loops people reported with monitors; our headless Sparks never showed them. Our RDMA latency also went from 3.35 µs back to 2.50 µs (cause likely, not proven).
 - Applies to: all; most important with a display attached
 - Reboot: yes · downtime: one reboot
 - Source: https://forums.developer.nvidia.com/t/dgx-spark-repeatedly-rebooting-after-most-recent-update/387397
@@ -205,7 +205,7 @@ Undo: No software undo. Flash one Spark first, with someone able to reach it.
 ### FW-2 ConnectX-7 firmware 28.50.1002
 
 - What we use: 28.50.1002, installed by NVIDIA's nvidia-spark-mlnx-firmware-manager 6.0.1 package (was 28.45.4028)
-- Why: Comes with the normal DGX OS updates. The package flashes the network card during apt install; it takes effect after the next reboot and is verified on that boot. On our Sparks: RDMA and NCCL unchanged (within 1%).
+- Why: Arrives with the normal DGX OS updates: the package flashes the network card during apt install, effective after the next reboot. RDMA and NCCL unchanged on ours (within 1%).
 - Applies to: all
 - Reboot: yes · downtime: one reboot
 - Source: https://al-engr.com/dgx-spark-how-we-run-them.html#updates
@@ -229,7 +229,7 @@ Undo: Save the old image first: cp /opt/nvidia/spark-mlnx-firmware-manager/firmw
 ### MEM-1 Display Reserved Memory 0.5 GB
 
 - What we use: 0.5 GB (default 2 GB). Not Auto, not 4 GB.
-- Why: +1.6 GiB of GPU-claimable memory on every Spark (117.4 → 119.0 GiB, headless). Auto sizes from whatever monitor is attached at boot (1 GB with a 4K monitor). 0.5 GB still shows a text console. Needs FW-1.
+- Why: +1.6 GiB of GPU-claimable memory per Spark (117.4 → 119.0 GiB, headless). Auto sizes from the monitor attached at boot; 0.5 GB still shows a text console. Needs FW-1.
 - Applies to: headless or text-console Sparks; desktop users with a 4K screen should use 1 GB or more
 - Reboot: yes · downtime: one reboot
 - Source: https://al-engr.com/testing-dgx-spark-kernels.html#now
@@ -281,7 +281,7 @@ Skip if: you use the Spark as a desktop
 ### MEM-4 Flush the page cache and compact memory before each model start
 
 - What we use: sync; drop_caches; compact_memory before starting a model, with the engine stopped
-- Why: NVIDIA's unified-memory advice: the file cache otherwise competes with the GPU for the same memory. Compaction joins free pages back into large blocks (suggested by Christopher Owen). On two stopped Sparks up 10 days, free memory in blocks of 2 MiB or more went 92.8 -> 103.0 GiB after the flush and 104.2 GiB after compaction (spark3), 96.3 -> 107.8 -> 108.4 GiB (spark4): the flush does most of it, compaction adds 0.6-1.2 GiB on a tidy box.
+- Why: The file cache competes with the GPU for the same memory (NVIDIA's advice). Compaction, suggested by Christopher Owen, added 0.6-1.2 GiB of large free blocks on two of ours.
 - Applies to: all
 - Reboot: no · downtime: none
 - Source: https://al-engr.com/dgx-spark-how-we-run-them.html#owen
@@ -304,7 +304,7 @@ Undo: n/a
 ### MEM-5 Background services off: DGX Dashboard, snapd, fwupd's daily refresh
 
 - What we use: dgx-dashboard, dgx-dashboard-admin, snapd (service, socket, seeded, repair timer) and fwupd-refresh.timer disabled; fwupd stays installed and is started by hand for firmware updates
-- Why: Fewer long-lived processes waking up and churning the memory the GPU needs (suggested by Christopher Owen). The gain on ours is small: the Dashboard's big memory user is its update check (Owen saw peaks near 850 MiB), and we had already turned that off (SEC-5). Over 10 days up, our Dashboard peaked at 23-25.5 MB and its admin service at about 17 MB; snapd held 32-35 MB and fwupd 29-33 MB. Every snap on our eight is a desktop app or its base; Docker and Tailscale come from apt. You lose the Dashboard web UI and snap apps.
+- Why: Fewer long-lived processes churning the memory the GPU needs (suggested by Christopher Owen). Small gain on ours: tens of MB. You lose the Dashboard web UI and snap apps.
 - Applies to: headless servers that do not use the Dashboard or snap apps
 - Reboot: no · downtime: none
 - Source: https://x.com/christopherowen/status/2122285115720048888
@@ -331,7 +331,7 @@ Skip if: you use the DGX Dashboard web UI, snap apps, or the Spark as a desktop
 ### MEM-6 vm.watermark_boost_factor = 0
 
 - What we use: 0 (default 15000), persistent in /etc/sysctl.d/90-watermark-boost.conf
-- Why: With the default, the kernel raises its free-memory watermarks for a while after memory gets fragmented, and that hides up to 0.87 GiB of MemAvailable (Christopher Owen's measurement). On ours MemAvailable moved by -0.01 to +0.33 GiB when we set it, because no boost was active at that moment; it matters when one is. Nothing else we run changed.
+- Why: By default the kernel raises its free-memory watermarks after memory gets fragmented, hiding up to 0.87 GiB of MemAvailable (Christopher Owen's measurement). No boost was active when we set it, so ours moved by -0.01 to +0.33 GiB.
 - Applies to: all
 - Reboot: no · downtime: none
 - Source: https://x.com/christopherowen/status/2122285115720048888
@@ -355,7 +355,7 @@ Undo: sudo rm /etc/sysctl.d/90-watermark-boost.conf && sudo sysctl -w vm.waterma
 ### PWR-1 GPU clock cap 2,200 MHz at boot
 
 - What we use: nvidia-smi -lgc 0,2200 from a systemd unit (reads 2,177-2,190 MHz under load)
-- Why: GB10 has no power-limit setting; the clock is the only power lever. On our rack a long prompt at stock clocks averaged 1,717 W at the wall and tripped a 15 A strip; capped: 1,345 W (-22%) with no loss in decode speed.
+- Why: GB10 has no power-limit setting; the clock is the only power lever. Capped, a long prompt on our rack averaged 1,345 W at the wall instead of 1,717 W (-22%), with no loss in decode speed.
 - Applies to: all
 - Reboot: no · downtime: none
 - Source: https://al-engr.com/inference-box.html#power
@@ -394,7 +394,7 @@ Skip if: you need every bit of compute speed and have checked your wall power an
 ### SEC-1 user.max_user_namespaces = 0
 
 - What we use: 0, persistent in /etc/sysctl.d/99-no-userns.conf
-- Why: Blocks the first step of the public exploit for CVE-2026-99284, a local-root bug (this page first knew it as ZDI-CAN-33367). The kernel fix is in 7.0.0-1028 and not in 1025 or 1027, so below 1028 this setting is your protection. We keep it on 1028 too: a headless server has no use for user namespaces, and bugs like this one keep needing them. Docker GPU containers and RoCE still work (tested). Side effect: upower.service shows as failed (its unit needs user namespaces); that is harmless on a server. Rootless containers and browser sandboxes will break.
+- Why: Blocks the first step of the public exploit for local-root bug CVE-2026-99284. The kernel fix is in 7.0.0-1028, not 1025 or 1027: below 1028 this is your protection. Docker GPU containers and RoCE still work (tested); upower.service shows as failed, which is harmless.
 - Applies to: all headless servers; required below kernel 7.0.0-1028
 - Reboot: no · downtime: none
 - Source: https://ubuntu.com/security/CVE-2026-99284
@@ -419,7 +419,7 @@ Skip if: you run rootless containers (podman), Flatpak or snaps with sandboxes, 
 ### SEC-2 MPTCP off
 
 - What we use: net.mptcp.enabled = 0 in /etc/sysctl.d/90-no-mptcp.conf
-- Why: Plain hardening now. It began as half of our workaround for CVE-2026-98432, which every Spark kernel from 7.0.0-1025 fixes. Nothing we run uses MPTCP, and Go programs listen over it by default, so we leave it off. If you are still below 7.0.0-1025, update the kernel; that is the fix.
+- Why: Plain hardening: nothing we run uses MPTCP, and Go programs listen over it by default. If you are below 7.0.0-1025, update the kernel; that is the fix for CVE-2026-98432.
 - Applies to: optional, all
 - Reboot: no · downtime: none
 - Source: https://ubuntu.com/security/CVE-2026-98432
@@ -443,7 +443,7 @@ Undo: sudo rm /etc/sysctl.d/90-no-mptcp.conf && sudo sysctl -w net.mptcp.enabled
 ### SEC-5 DGX Dashboard auto-update off
 
 - What we use: /opt/nvidia/dgx-dashboard/settings.json: "update": {"enabled": false}
-- Why: No one-click kernel, driver or firmware change under a running model. The cost: kernel, driver and firmware updates are now yours to run (ROUTINE-1); security updates still install themselves (SW-9). With the Dashboard itself off (MEM-5) this is moot, but keep the file so a re-enabled Dashboard does not update itself.
+- Why: No one-click kernel, driver or firmware change under a running model. Those updates are then yours to run (ROUTINE-1). Keep the file even with the Dashboard off (MEM-5), so a re-enabled Dashboard does not update itself.
 - Applies to: anyone who runs kernel and driver updates by hand
 - Reboot: no · downtime: none
 - Source: https://al-engr.com/testing-dgx-spark-kernels.html#now
@@ -468,7 +468,7 @@ Skip if: you will not run kernel and driver updates by hand
 ### NET-1 Fabric: two interfaces, two subnets, MTU 9000, ARP pinned
 
 - What we use: enp1s0f0np0 = 10.0.0.N/24, enP2p1s0f0np0 = 10.0.1.N/24, MTU 9000 end to end; arp_ignore=1, arp_announce=2, rp_filter=2
-- Why: One 200G cable appears as two interfaces (one per half of the card). At MTU 1500, RDMA between two Sparks ran about 5% slower (185 vs 196 Gb/s). Shut a Spark down before you move its 200G cable: several owners report that re-plugging it live can leave the card at about 13 Gb/s, with the link still looking healthy, until a reboot (forum 391716; not seen on ours).
+- Why: One 200G cable appears as two interfaces. At MTU 1500, RDMA ran about 5% slower (185 vs 196 Gb/s). Shut down before moving the cable: owners report a live re-plug can leave the card at about 13 Gb/s until a reboot (not seen on ours).
 - Applies to: multi-Spark
 - Reboot: no · downtime: brief link reset
 - Source: https://al-engr.com/networking-dgx-station-sparks-mikrotik-crs804.html
@@ -493,7 +493,7 @@ Skip if: you run a single Spark
 ### NET-4 NCCL settings on every Spark
 
 - What we use: NCCL_IB_HCA=rocep1s0f0,roceP2p1s0f0 NCCL_NET=IB NCCL_SOCKET_IFNAME=enp1s0f0np0 NCCL_IB_ROCE_VERSION_NUM=2 NCCL_IB_GID_INDEX=3 NCCL_PROTO=^LL128 NCCL_MAX_NCHANNELS=8
-- Why: Pin NCCL_SOCKET_IFNAME or NCCL may start over Docker or Tailscale. NCCL_NET=IB makes a broken RDMA path fail loudly instead of falling back to TCP (1.17 GB/s instead of ~23, no error). The last two fix medium messages: 1 MiB all_reduce on 4 Sparks 1.36 -> 11.5 GB/s (found by 0xCS).
+- Why: Pin NCCL_SOCKET_IFNAME or NCCL may start over Docker or Tailscale. NCCL_NET=IB stops a broken RDMA path silently falling back to TCP (1.17 GB/s instead of ~23). The last two fix medium messages: 1 MiB all_reduce on 4 Sparks 1.36 -> 11.5 GB/s (found by 0xCS).
 - Applies to: multi-Spark
 - Reboot: no · downtime: model restart
 - Source: https://al-engr.com/nccl-tuning-4x-dgx-spark-plain-english.html
@@ -578,8 +578,8 @@ Skip if: you run a single Spark or no switch
 
 - OPEN-1 Waiting for GPU driver 580.196.11 (CVE-2026-65152): NVIDIA fixed a serious local bug (CVSS 8.8, needs access to the GPU, which every GPU container has) in 580.196.11. On December 28 it was in Ubuntu's test channel only; the driver we run, 580.196.07, is affected. Watch: `https://nvidia.custhelp.com/app/answers/detail/a_id/5950`. Next: Install it on all eight when it reaches the normal Ubuntu updates. Needs one more reboot.
 - OPEN-2 Rare slow shutdown: 1 of 13 recent reboots on one Spark: nvidia-persistenced stuck in the display driver (nvkms_close); shutdown took 7.5 min, reboot ~15 min. 0 of 13 on three others. Its next restart, the same day, took about 2 minutes. Watch: `journalctl -b -1 -k | grep nvkms_close`. Next: Wait it out; do not pull power.
-- OPEN-3 Resets and memory-corruption reports on 7.0 kernels: One owner reports what looks like silent memory corruption on 7.0.0-1025 with driver 580.178.04 (forum 388215, December 10; no answer yet). We have seen no GPU faults on eight Sparks, but fault counters would not show silent corruption, so we cannot rule it out. For the display resets on 7.0.0-1024, NVIDIA shipped nvidia-spark-initcall-bl 1.0-2 (SW-8). Other 1024 reset reports on the forum involved a self-patched driver module or a different driver (595.99.02); none matched our stock headless setup. Watch: `https://forums.developer.nvidia.com/c/accelerated-computing/dgx-spark-gb10/dgx-spark-gb10/721`. Next: Rollback trigger for us: one unexplained reset or GPU firmware timeout on a stock headless Spark.
-- OPEN-4 Fans ignore CPU heat until about 80 °C; no owner fan control on EC 3.13.7: Measured on one Spark on 2026-11-04: 20 busy cores, no model, reached 80 °C in 4 s and held near 94 °C with fans about 3,100 rpm; nvidia-smi read 62 °C at most. The ACPI fan setting is accepted and ignored. Partial workaround: cap the Cortex-X925 cores at 2,808 MHz (79.7 °C after 20 min, 16.5% less CPU work). We do not run the cap; our Sparks serve models on the GPU. Fan floor (2026-12-02): Christopher Owen's dgx-spark-fan-control works on EC 3.5.8 and, since v0.1.6 (December 27), on kernels from 7.0.0-1022 (Scott R. Leimroth reports about 9 °C cooler sustained inference and no tok/s loss) but refuses to load on EC 3.13.7 (issue #6); all eight of ours are on EC 3.13.7 and LVFS offers no newer EC. Watch: `https://forums.developer.nvidia.com/t/new-dgx-spark-fans-barely-speed-up-at-high-temps-and-cant-be-adjusted-critical-please-open-fan-control/386805`. Next: When NVIDIA ships an EC with an earlier fan curve or host fan control, or a fan-floor driver works on EC 3.13.7: rerun the 20-core test and update this section. Do not downgrade the EC or script cooling_device writes.
+- OPEN-3 Resets and memory-corruption reports on 7.0 kernels: One owner reports what looks like silent memory corruption on 7.0.0-1025 with driver 580.178.04 (forum 388215, December 10; no answer yet). We have seen no GPU faults on eight Sparks, but fault counters would not show silent corruption, so we cannot rule it out. For the display resets on 7.0.0-1024, NVIDIA shipped SW-8. Watch: `https://forums.developer.nvidia.com/c/accelerated-computing/dgx-spark-gb10/dgx-spark-gb10/721`. Next: Rollback trigger for us: one unexplained reset or GPU firmware timeout on a stock headless Spark.
+- OPEN-4 Fans ignore CPU heat until about 80 °C; no owner fan control on EC 3.13.7: On EC 3.13.7 the fans idle until about 80 °C, and the ACPI fan setting is accepted and ignored. One Spark, 20 busy cores: near 94 °C while nvidia-smi read 62 °C at most. Christopher Owen's dgx-spark-fan-control works on EC 3.5.8 but refuses to load on 3.13.7 (issue #6). All eight of ours run 3.13.7. Watch: `https://forums.developer.nvidia.com/t/new-dgx-spark-fans-barely-speed-up-at-high-temps-and-cant-be-adjusted-critical-please-open-fan-control/386805`. Next: Rerun the 20-core test when NVIDIA ships fan control or a fan-floor driver works on 3.13.7. Do not downgrade the EC or script cooling_device writes.
 
 ## Contribute, or get in touch
 
@@ -590,6 +590,7 @@ Contact James on X: https://x.com/JamesMeadlock or by email: james.meadlock@me.c
 
 ## Changelog
 
+- 2026-12-28: This page is shorter. The older tests, charts and tables moved to a notes page, word for word. No setting, command or recommendation changed.
 - 2026-11-03: First version. All eight Sparks updated to DGX OS 7.6.0 packages with ConnectX-7 28.50.1002; CVE-2026-98432 mitigations added.
 - 2026-11-03: Second window: NVIDIA display-reset fix nvidia-spark-initcall-bl 1.0-2 (SW-8) and security updates on all eight. Mitigations survived the restart; RDMA latency 3.35 to 2.50 µs; network tests now cover both groups.
 - 2026-11-03: Proofread: MEM-1 gain corrected to +1.6 GiB (was +1.5); latency cause marked likely, not proven; SW-8 undo needs --allow-downgrades; SGLang KV-pool variation noted under Memory.
